@@ -38,7 +38,7 @@ jobs:
           code=$?
           tail -80 build.log
           if [ $code -ne 0 ]; then
-            grep -E "FAILURE|What went wrong|error:|Error|Caused by|SDK location|Unsupported|requires" -A3 build.log | head -40 | while IFS= read -r line; do echo "::error::$line"; done
+            tail -45 build.log | while IFS= read -r line; do echo "::error::$line"; done
           fi
           exit $code
 
