@@ -29,8 +29,8 @@ task deploy(type: Copy){
 
 android{
     namespace = "io.anuke.mindustry"
-    buildToolsVersion = '36.0.0'
-    compileSdk = 36
+    buildToolsVersion = '34.0.0'
+    compileSdk = 34
     sourceSets{
         main{
             manifest.srcFile 'AndroidManifest.xml'
@@ -61,7 +61,7 @@ android{
 
         applicationId "com.forgelab.forgedworldwar"
         minSdkVersion 21
-        targetSdkVersion 36
+        targetSdkVersion 34
 
         versionName versionNameResult
         versionCode = vcode
