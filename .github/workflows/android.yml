@@ -72,7 +72,53 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           APK=$(ls android/build/outputs/apk/debug/*.apk | head -1)
-          cp "$APK" ForgedWorldWar-Mindustry-v3.apk
-          gh release create "ci-${{ github.run_number }}" ForgedWorldWar-Mindustry-v3.apk \
+          cp "$APK" ForgedWorldWar-Mindustry-v4.apk
+          gh release create "ci-${{ github.run_number }}" ForgedWorldWar-Mindustry-v4.apk \
             --title "Forged World War (Mindustry fork) CI ${{ github.run_number }}" \
             --notes "Unofficial fork based on Mindustry by Anuken, GPL v3.0. Source: this repository. Multiplayer via in-game Host/Join."
+
+  emulator-smoke:
+    needs: build-apk
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: ForgedWorldWar-Mindustry-APK
+          path: apk
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Emulator launch smoke test
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          script: |
+            APK=$(ls apk/*.apk | head -1)
+            echo "Installing $APK"
+            adb install -r "$APK"
+            adb logcat -c
+            adb shell monkey -p com.forgelab.forgedworldwar -c android.intent.category.LAUNCHER 1
+            sleep 45
+            adb shell pidof com.forgelab.forgedworldwar > pid.txt || true
+            cat pid.txt
+            adb logcat -d > logcat.txt
+            adb exec-out screencap -p > screenshot.png || true
+            grep -E "FATAL EXCEPTION|AndroidRuntime|Process: com.forgelab" logcat.txt | head -50 || true
+            if [ ! -s pid.txt ]; then echo "::error::App process not alive after 45s"; tail -200 logcat.txt; exit 1; fi
+            if grep -q "FATAL EXCEPTION" logcat.txt; then echo "::error::Fatal exception in logcat"; grep -A 30 "FATAL EXCEPTION" logcat.txt | head -60; exit 1; fi
+            echo "SMOKE PASS: process alive, no fatal exception"
+      - name: Upload smoke evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: emulator-smoke-evidence
+          path: |
+            logcat.txt
+            screenshot.png
+            pid.txt
+          if-no-files-found: ignore

@@ -64,7 +64,7 @@ android{
         targetSdkVersion 36
 
         versionName versionNameResult
-        versionCode = vcode
+        versionCode = 104 // ForgeLab v4: clean update over v1-v3 (versionCode 1)
 
         if(project.hasProperty("release")){
             props['androidBuildCode'] = (vcode + 1).toString()
