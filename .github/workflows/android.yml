@@ -21,7 +21,11 @@ jobs:
           java-version: 17
 
       - name: Fetch latest Arc
-        run: git clone --depth=1 --branch=master https://github.com/Anuken/Arc ../Arc
+        run: |
+          git clone https://github.com/Anuken/Arc ../Arc
+          ARCHASH=$(grep '^archash=' gradle.properties | cut -d= -f2)
+          echo "Pinning Arc to $ARCHASH"
+          git -C ../Arc checkout "$ARCHASH"
 
       - name: Install Android platform 36
         run: |
@@ -54,7 +58,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           APK=$(ls android/build/outputs/apk/debug/*.apk | head -1)
-          cp "$APK" ForgedWorldWar-Mindustry-v1.apk
-          gh release create "ci-${{ github.run_number }}" ForgedWorldWar-Mindustry-v1.apk \
+          cp "$APK" ForgedWorldWar-Mindustry-v2.apk
+          gh release create "ci-${{ github.run_number }}" ForgedWorldWar-Mindustry-v2.apk \
             --title "Forged World War (Mindustry fork) CI ${{ github.run_number }}" \
             --notes "Unofficial fork based on Mindustry by Anuken, GPL v3.0. Source: this repository. Multiplayer via in-game Host/Join."
