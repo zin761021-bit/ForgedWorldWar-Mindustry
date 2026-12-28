@@ -35,6 +35,13 @@ jobs:
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
 
+      - name: Pack sprites atlas (must finish before mergeAssets)
+        run: |
+          ./gradlew :tools:pack --stacktrace
+          test -f core/assets/sprites/sprites.aatls
+          test -f core/assets/sprites/fallback/sprites.aatls
+          ls -lh core/assets/sprites/*.aatls core/assets/sprites/*.png | head -20
+
       - name: Build debug APK
         run: |
           set +e
@@ -45,6 +52,13 @@ jobs:
             grep -E "ERROR|Error|error|Missing|missing|Unsupported|Caused by|Compilation failed|com.android.tools.r8" build.log | grep -v "at com.android" | head -9 | while IFS= read -r line; do echo "::error::$line"; done
           fi
           exit $code
+
+      - name: Verify APK contents
+        run: |
+          APK=$(ls android/build/outputs/apk/debug/*.apk | head -1)
+          unzip -l "$APK" | grep -E "assets/sprites/sprites.aatls|assets/sprites/fallback/sprites.aatls|lib/arm64-v8a/libarc.so|classes.*dex|forgelab_splash"
+          unzip -l "$APK" | grep -q "assets/sprites/sprites.aatls"
+          unzip -l "$APK" | grep -q "assets/sprites/fallback/sprites.aatls"
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
@@ -58,7 +72,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           APK=$(ls android/build/outputs/apk/debug/*.apk | head -1)
-          cp "$APK" ForgedWorldWar-Mindustry-v2.apk
-          gh release create "ci-${{ github.run_number }}" ForgedWorldWar-Mindustry-v2.apk \
+          cp "$APK" ForgedWorldWar-Mindustry-v3.apk
+          gh release create "ci-${{ github.run_number }}" ForgedWorldWar-Mindustry-v3.apk \
             --title "Forged World War (Mindustry fork) CI ${{ github.run_number }}" \
             --notes "Unofficial fork based on Mindustry by Anuken, GPL v3.0. Source: this repository. Multiplayer via in-game Host/Join."
