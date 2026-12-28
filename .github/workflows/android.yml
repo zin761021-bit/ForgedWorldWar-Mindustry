@@ -38,7 +38,7 @@ jobs:
           code=$?
           tail -80 build.log
           if [ $code -ne 0 ]; then
-            tail -45 build.log | while IFS= read -r line; do echo "::error::$line"; done
+            grep -E "ERROR|Error|error|Missing|missing|Unsupported|Caused by|Compilation failed|com.android.tools.r8" build.log | grep -v "at com.android" | head -9 | while IFS= read -r line; do echo "::error::$line"; done
           fi
           exit $code
 
