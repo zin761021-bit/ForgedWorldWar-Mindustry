@@ -1,0 +1,6 @@
+Forged World War
+Based on Mindustry by Anuken (https://github.com/Anuken/Mindustry)
+Licensed under the GNU General Public License v3.0 - see LICENSE.
+This is an unofficial fork by ForgeLab. It is not endorsed by Anuken or Mindustry.
+Corresponding source code is provided with this APK as ForgedWorldWar-source.zip.
+Multiplayer: use the in-game Play > Join / Host (LAN discovery, direct IP, or server list). Players should use the same Forged World War build for best compatibility.
